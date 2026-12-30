@@ -62,7 +62,7 @@ const CONFIG = {
       icono: "📅",
 
       url:
-        "https://app.powerbi.com/view?r=eyJrIjoiNDUxZDAyMmItZDMxYy00MGY4LWEyNzEtZWY2ZTZhMWQ3MWE0IiwidCI6ImZlM2RmNThlLWY4NjctNGJmMy1iYzZjLTY3NDkwMWIxYWI5OCIsImMiOjR9&pageName=ReportSection3970b838b58a41675441",
+        "https://app.powerbi.com/view?r=eyJrIjoiNDUxZDAyMmItZDMxYy00MGY4LWEyNzEtZWY2ZTZhMWQ3MWE0IiwidCI6ImZlM2RmNThlLWY4NjctNGJmMy1iYzZjLTY3NDkwMWIxYWI5OCIsImMiOjR9&pageName=ReportSection480bc14eeb883a76dd4c",
 
       activo: true
     },
@@ -90,7 +90,7 @@ const CONFIG = {
       icono: "🗺️",
 
       url:
-        "https://app.powerbi.com/view?r=eyJrIjoiMzBlZGY3NzgtNzQ3NC00ZmNlLWI4YTAtZTljMDRjNjMwNWI0IiwidCI6ImZlM2RmNThlLWY4NjctNGJmMy1iYzZjLTY3NDkwMWIxYWI5OCIsImMiOjR9",
+        "https://app.powerbi.com/view?r=eyJrIjoiMzBlZGY3NzgtNzQ3NC00ZmNlLWI4YTAtZTljMDRjNjMwNWI0IiwidCI6ImZlM2RmNThlLWY4NjctNGJmMy1iYzZjLTY3NDkwMWIxYWI5OCIsImMiOjR9&pageName=7c703f86ee5b5cde58d5",
 
       activo: true
     },
@@ -206,7 +206,7 @@ const CONFIG = {
       icono: "📋",
 
       url:
-        "https://app.powerbi.com/view?r=eyJrIjoiZmM4MTVkY2UtZjZiYi00ZTcwLWI4MDctZTBlNWFlZGQ5Y2QxIiwidCI6ImZlM2RmNThlLWY4NjctNGJmMy1iYzZjLTY3NDkwMWIxYWI5OCIsImMiOjR9",
+        "https://app.powerbi.com/view?r=eyJrIjoiZmM4MTVkY2UtZjZiYi00ZTcwLWI4MDctZTBlNWFlZGQ5Y2QxIiwidCI6ImZlM2RmNThlLWY4NjctNGJmMy1iYzZjLTY3NDkwMWIxYWI5OCIsImMiOjR9&pageName=ReportSection8d8d2dc22aedce0a2650",
 
       activo: true
     },
