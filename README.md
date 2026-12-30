@@ -6,6 +6,7 @@ Portal web estático para centralizar los reportes Power BI de DSOS.
 
 - `index.html`: estructura y funcionamiento del visor. Normalmente no necesitas modificarlo.
 - `styles.css`: diseño visual. Normalmente no necesitas modificarlo.
+- `iconos.js` e `img/`: dibujos, logo y foto de la entrada. Si agregas un módulo, su dibujo va en `iconos.js` con el mismo `id`.
 - `config.js`: nombres, descripciones, estados y enlaces de los reportes. **Este es el archivo que normalmente editarás.**
 - `README.md`: estas instrucciones.
 
@@ -44,7 +45,7 @@ GitHub Pages volverá a publicar automáticamente el visor.
 
 ## Publicar por primera vez con GitHub Pages
 
-1. Sube `index.html`, `styles.css`, `config.js` y `README.md` al repositorio.
+1. Sube `index.html`, `styles.css`, `config.js`, `iconos.js`, `README.md` y la carpeta `img` al repositorio.
 2. Ve a **Settings**.
 3. En el menú izquierdo, entra a **Pages**.
 4. En **Build and deployment**, selecciona **Deploy from a branch**.

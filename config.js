@@ -3,7 +3,7 @@ const CONFIG = {
   tituloPortal: "Visor Integrado DSOS",
 
   entidad:
-    "SUNASS – Dirección de Sostenibilidad de los Servicios de Agua Potable y Saneamiento",
+    "SUNASS – Dirección de Sostenibilidad de Servicios de Agua Potable y Saneamiento",
 
   grupos: [
     {
@@ -114,7 +114,7 @@ const CONFIG = {
     {
       id: "cuencas-brechas",
       grupo: "merese",
-      nombre: "BRECHA EN ECOSISTEMAS DE INTERES HÍDRICOS PARA EP",
+      nombre: "Brecha en ecosistemas de interés hídrico para EP",
       icono: "🌍",
 
       url: "https://visor-merese.pages.dev/cuencas",

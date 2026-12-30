@@ -4,13 +4,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Visor Integrado DSOS</title>
-  <link rel="stylesheet" href="styles.css?v=20260904-5">
+  <link rel="stylesheet" href="styles.css?v=20261230-4">
 </head>
 
 <body>
 <div class="app">
 
-  <aside class="sidebar">
+  <aside id="menuLateral" class="sidebar">
     <div class="brand">
       <div class="brandTop">SUNASS · DSOS</div>
       <h1 id="brandTitle"></h1>
@@ -19,7 +19,6 @@
 
     <nav class="nav">
       <button id="homeBtn" class="homeBtn active">
-        <span>🏠</span>
         <span>Inicio</span>
       </button>
 
@@ -28,30 +27,56 @@
   </aside>
 
   <main class="main">
-    <header class="topbar">
-      <div id="pageTitle" class="pageTitle">Inicio</div>
+    <header id="topbar" class="topbar">
+      <div class="barra">
+        <button id="menuBtn" class="menuBtn" aria-expanded="true" aria-controls="menuLateral">
+          <span class="menuRayas" aria-hidden="true"></span>
+          <span id="menuTexto">Ocultar menú</span>
+        </button>
+        <span id="barraDibujo" class="barraDibujo"></span>
+        <div class="barraTitulo">
+          <div id="pageTitle" class="pageTitle">Inicio</div>
+          <div id="pageInfo" class="pageInfo"></div>
+        </div>
 
-      <div class="topActions">
-        <button id="backHome">Inicio</button>
-        <button id="openExternal" disabled>Abrir en nueva pestaña</button>
+        <div class="topActions">
+          <button id="backHome">Inicio</button>
+          <button id="fullBtn">Pantalla completa</button>
+          <button id="openExternal" disabled>Abrir en nueva pestaña</button>
+        </div>
       </div>
+      <nav id="hermanos" class="hermanos" aria-label="Módulos del mismo tema"></nav>
     </header>
 
     <section class="content">
 
       <div id="home" class="home">
-        <section class="hero">
-          <div>
-            <span class="heroTag">PORTAL DE INFORMACIÓN</span>
+        <div class="franja">
+          <div class="entradaAncho franjaFila">
+            <img src="img/logo-sunass.png" width="172" height="60" alt="Sunass">
+            <p>Dirección de Sostenibilidad de Servicios de Agua Potable y Saneamiento</p>
+          </div>
+        </div>
+
+        <header class="entrada">
+          <div class="entradaAncho">
             <h2 id="heroTitle"></h2>
             <p>Seleccione un módulo para acceder al dashboard o visor correspondiente.</p>
           </div>
-        </section>
+        </header>
 
-        <div id="homeGroups"></div>
+        <div id="homeGroups" class="entradaAncho modulos"></div>
+
+        <footer class="pie">
+          <div class="entradaAncho">Superintendencia Nacional de Servicios de Saneamiento</div>
+        </footer>
       </div>
 
       <div id="viewer" class="viewer">
+        <div id="cargando" class="cargando" role="status">
+          <span class="giro" aria-hidden="true"></span>
+          <span>Cargando el módulo…</span>
+        </div>
         <iframe id="reportFrame" allowfullscreen title="Visor DSOS"></iframe>
       </div>
 
@@ -68,7 +93,8 @@
 
 </div>
 
-<script src="config.js?v=20261014-1"></script>
+<script src="config.js?v=20261230-2"></script>
+<script src="iconos.js?v=20261230-2"></script>
 <script>
 let currentUrl = "";
 
@@ -84,11 +110,75 @@ document.getElementById("brandTitle").textContent = CONFIG.tituloPortal;
 document.getElementById("heroTitle").textContent = CONFIG.tituloPortal;
 document.getElementById("entity").textContent = CONFIG.entidad;
 
+const app = document.querySelector(".app");
+const topbar = document.getElementById("topbar");
+const cargando = document.getElementById("cargando");
+const hermanos = document.getElementById("hermanos");
+const menuBtn = document.getElementById("menuBtn");
+const fullBtn = document.getElementById("fullBtn");
+const botonesMenu = {};
+
+/* Si falta iconos.js, el portal funciona sin dibujos */
+function trazos(id) {
+  return (typeof ICONOS !== "undefined" && ICONOS[id]) || "";
+}
+
+function svgTexto(id) {
+  return `<svg class="menuDibujo" viewBox="0 0 24 24" aria-hidden="true">${trazos(id)}</svg>`;
+}
+
+/* Menú lateral: se puede ocultar para dar más espacio al módulo. En pantallas angostas empieza oculto. */
+function verMenu(visible) {
+  app.classList.toggle("sinMenu", !visible);
+  menuBtn.setAttribute("aria-expanded", visible);
+  document.getElementById("menuTexto").textContent = visible ? "Ocultar menú" : "Mostrar menú";
+}
+verMenu(!matchMedia("(max-width:900px)").matches);
+menuBtn.addEventListener("click", () => verMenu(app.classList.contains("sinMenu")));
+
+if (document.fullscreenEnabled) {
+  fullBtn.addEventListener("click", () => viewer.requestFullscreen().catch(() => {}));
+} else {
+  fullBtn.hidden = true;
+}
+
+/* El aviso se quita al terminar la carga o, si algo de la página demora, a los 8 segundos */
+let espera = 0;
+function quitarAviso() {
+  clearTimeout(espera);
+  cargando.hidden = true;
+}
+frame.addEventListener("load", quitarAviso);
+
+/* Barra superior: color e ícono del tema, y pestañas con los otros módulos del mismo tema */
+function vestirBarra(report) {
+  topbar.className = "topbar tema-" + report.grupo;
+  document.getElementById("barraDibujo").innerHTML = svgTexto(report.id);
+  document.getElementById("pageInfo").textContent = report.descripcion || "";
+  const conTeclado = hermanos.contains(document.activeElement);
+  hermanos.replaceChildren();
+  const lista = reportByGroup(report.grupo);
+  hermanos.hidden = lista.length < 2;
+  document.body.classList.toggle("sinHermanos", lista.length < 2);
+  lista.forEach(r => {
+    const b = document.createElement("button");
+    b.textContent = r.nombre;
+    if (r.id === report.id) b.setAttribute("aria-current", "page");
+    b.addEventListener("click", () => { if (r.id !== report.id) openReport(r); });
+    hermanos.appendChild(b);
+    if (r.id === report.id) {
+      hermanos.scrollLeft = b.offsetLeft - 20;
+      if (conTeclado) b.focus({ preventScroll: true });
+    }
+  });
+}
+
 function clearActive() {
   document.querySelectorAll(".navReport, .homeBtn").forEach(x => x.classList.remove("active"));
 }
 
 function showHome() {
+  document.body.classList.add("enInicio");
   clearActive();
   document.getElementById("homeBtn").classList.add("active");
   currentUrl = "";
@@ -100,15 +190,24 @@ function showHome() {
   pending.style.display = "none";
 }
 
-function openReport(report, button) {
+function openReport(report) {
+  document.body.classList.remove("enInicio");
+  window.scrollTo(0, 0);
   clearActive();
-  if (button) button.classList.add("active");
+  const enMenu = botonesMenu[report.id];
+  enMenu.btn.classList.add("active");
+  enMenu.items.classList.remove("collapsed");
+  enMenu.header.classList.remove("closed");
+  vestirBarra(report);
+  abierto = report.id;
 
   title.textContent = report.nombre;
 
   if (!report.activo || !report.url) {
     currentUrl = "";
     openExternal.disabled = true;
+    fullBtn.disabled = true;
+    frame.src = "about:blank";
     document.getElementById("pendingTitle").textContent = report.nombre;
     home.style.display = "none";
     viewer.style.display = "none";
@@ -118,6 +217,10 @@ function openReport(report, button) {
 
   currentUrl = report.url;
   openExternal.disabled = false;
+  fullBtn.disabled = false;
+  cargando.hidden = false;
+  clearTimeout(espera);
+  espera = setTimeout(quitarAviso, 8000);
   frame.src = report.url;
 
   home.style.display = "none";
@@ -140,7 +243,7 @@ CONFIG.grupos.forEach((group, index) => {
   header.className = "groupHeader";
   header.innerHTML = `
     <span class="groupLabel">
-      <span>${group.icono}</span>
+      <span>${svgTexto(group.id)}</span>
       <span>${group.nombre}</span>
     </span>
     <span class="chevron">⌄</span>
@@ -160,11 +263,12 @@ CONFIG.grupos.forEach((group, index) => {
     const btn = document.createElement("button");
     btn.className = "navReport";
     btn.innerHTML = `
-      <span class="navIcon">${report.icono}</span>
+      <span class="navIcon">${svgTexto(report.id)}</span>
       <span class="navText">${report.nombre}</span>
       <span class="navDot ${report.activo ? "dotReady" : "dotPending"}"></span>
     `;
-    btn.addEventListener("click", () => openReport(report, btn));
+    btn.addEventListener("click", () => openReport(report));
+    botonesMenu[report.id] = { btn, items, header };
     items.appendChild(btn);
   });
 
@@ -173,41 +277,72 @@ CONFIG.grupos.forEach((group, index) => {
   groupMenu.appendChild(section);
 });
 
-/* Portada agrupada */
+/* Entrada: un bloque de color por tema, con sus módulos adentro.
+   Los temas con más de dos módulos ocupan todo el ancho y van al final. */
 const homeGroups = document.getElementById("homeGroups");
+const esGrande = g => reportByGroup(g.id).length > 2;
 
-CONFIG.grupos.forEach(group => {
-  const wrap = document.createElement("section");
-  wrap.className = "homeGroup";
+function dibujo(id, clase) {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("aria-hidden", "true");
+  svg.setAttribute("class", clase);
+  svg.innerHTML = trazos(id);
+  return svg;
+}
 
-  const heading = document.createElement("div");
-  heading.className = "homeGroupTitle";
-  heading.innerHTML = `<span>${group.icono}</span><h3>${group.nombre}</h3>`;
-  wrap.appendChild(heading);
+[...CONFIG.grupos].sort((a, b) => esGrande(a) - esGrande(b)).forEach((group, i) => {
+  const tema = document.createElement("section");
+  tema.className = "tema tema-" + group.id + (esGrande(group) ? " temaAncho" : "");
+  tema.setAttribute("aria-labelledby", "tema-" + i);
 
-  const grid = document.createElement("div");
-  grid.className = "cards";
+  const cabeza = document.createElement("div");
+  cabeza.className = "temaCabeza";
+  cabeza.appendChild(dibujo(group.id, "temaDibujo"));
+  const heading = document.createElement("h3");
+  heading.id = "tema-" + i;
+  heading.textContent = group.nombre;
+  cabeza.appendChild(heading);
+  tema.appendChild(cabeza);
 
+  const lista = document.createElement("div");
+  lista.className = "modulosTema";
   reportByGroup(group.id).forEach(report => {
-    const card = document.createElement("button");
-    card.className = "card";
-    card.innerHTML = `
-      <div class="cardIcon">${report.icono}</div>
-      <div class="cardTitle">${report.nombre}</div>
-      <span class="badge ${report.activo ? "readyBadge" : "pendingBadge"}">
-        ${report.activo ? "Disponible" : "Próximamente"}
-      </span>
-    `;
-    card.addEventListener("click", () => openReport(report, null));
-    grid.appendChild(card);
-  });
+    const btn = document.createElement("button");
+    btn.className = "modulo";
+    btn.dataset.id = report.id;
+    btn.appendChild(dibujo(report.id, "moduloDibujo"));
 
-  wrap.appendChild(grid);
-  homeGroups.appendChild(wrap);
+    const nombre = document.createElement("span");
+    nombre.className = "moduloNombre";
+    nombre.textContent = report.nombre;
+    btn.appendChild(nombre);
+
+    if (!report.activo) {
+      const aviso = document.createElement("span");
+      aviso.className = "badge pendingBadge";
+      aviso.textContent = "Próximamente";
+      btn.appendChild(aviso);
+    }
+    const flecha = document.createElement("span");
+    flecha.className = "flecha";
+    btn.appendChild(flecha);
+    btn.addEventListener("click", () => openReport(report));
+    lista.appendChild(btn);
+  });
+  tema.appendChild(lista);
+  homeGroups.appendChild(tema);
 });
 
-document.getElementById("homeBtn").addEventListener("click", showHome);
-document.getElementById("backHome").addEventListener("click", showHome);
+/* Al volver, el teclado queda en el módulo que se había abierto */
+let abierto = "";
+function volver() {
+  showHome();
+  const btn = abierto && document.querySelector(`.modulo[data-id="${abierto}"]`);
+  if (btn) btn.focus({ preventScroll: true });
+}
+document.getElementById("homeBtn").addEventListener("click", volver);
+document.getElementById("backHome").addEventListener("click", volver);
 
 openExternal.addEventListener("click", () => {
   if(currentUrl) window.open(currentUrl, "_blank", "noopener");
