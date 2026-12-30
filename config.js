@@ -78,7 +78,7 @@ const CONFIG = {
       nombre: "Seguimiento de las Reservas MERESE y GRD",
       icono: "💰",
 
-      url: "https://visor-reservas-sunass.vercel.app/",
+      url: "https://visor-merese.pages.dev/reservas",
 
       activo: true
     },
